@@ -1139,7 +1139,7 @@ export default class MacDesktop extends Extension {
                 await Gio.AppInfo.launch_default_for_uri_async(uri, context, null);
         } catch (error) {
             console.error(error);
-            Main.notifyError('MacDesktop', 'Could not open the desktop item.');
+            Main.notifyError('Orbis Desktop', 'Could not open the desktop item.');
         }
     }
 
@@ -2028,7 +2028,7 @@ export default class MacDesktop extends Extension {
         }
 
         if (!request.is_cancelled())
-            Main.notify('MacDesktop', copy ? `${target.displayName} klasörüne kopyalandı.`
+            Main.notify('Orbis Desktop', copy ? `${target.displayName} klasörüne kopyalandı.`
                 : `${target.displayName} klasörüne taşındı.`);
     }
 

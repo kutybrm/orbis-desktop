@@ -1,18 +1,15 @@
-# MacDesktop v0.1.0-beta.1
+# Orbis Desktop v0.1.0-beta.2
 
-This beta adds desktop Trash and application shortcuts to the tested desktop layout, Nautilus drag and drop, and Quick Look workflows.
+MacDesktop is now **Orbis Desktop**. The new name appears in GNOME Extensions and in desktop notifications. The GitHub repository is now `kutybrm/orbis-desktop`.
 
-- Open Trash in Nautilus or drop a file onto the desktop Trash icon. You can hide the icon from its context menu and restore it from the desktop menu.
-- Add an installed app through **Uygulama Kısayolu Ekle…** in the desktop context menu. Double-click the shortcut to launch the app. Shortcut positions persist in manual and snap-to-grid modes.
-- Quick Look opens supported audio and video paused. Playback stops when you change items or close the preview.
-- Get Info, color tags, multi-selection, persistent layout, and grouping undo and redo are included.
+The extension ID remains `macdesktop@local`, and the settings schema is preserved. Follow the [installation guide](INSTALL.md) to upgrade an existing installation.
 
-The shortcuts and general desktop DevKit runs passed with LiquidGlass on GNOME Shell 50.6 Wayland. The layout covers the primary monitor. Grid overflow, multiple monitors, and fractional-scale validation remain on the roadmap. Media support depends on installed decoders.
+The renamed build passed the native Wayland drag-and-drop DevKit checks with Nautilus and LiquidGlass on GNOME Shell 50.6. Desktop layout still targets the primary monitor, and items beyond grid capacity can fall outside the visible layout.
 
-Download `macdesktop@local.shell-extension.zip` from the release assets. See the [installation guide](INSTALL.md).
+For the previous beta’s feature list, see the [MacDesktop v0.1.0-beta.1 release](https://github.com/kutybrm/orbis-desktop/releases/tag/v0.1.0-beta.1).
 
 ZIP SHA-256
 
 ```text
-4a2bc09086845f76d52af6aaff5836787a20509b3d6c77b45d7198c5984b5d12
+022e6af26375d8b18300ffde18e253cfdfc6689b6514e7d991216666088f31ac
 ```

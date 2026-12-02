@@ -1,8 +1,10 @@
-# Install MacDesktop
+# Install Orbis Desktop
 
 Use GNOME Shell 50 on Wayland. The beta was verified on GNOME Shell 50.6. Nautilus provides the tested folder and Trash integration.
 
-1. Download `macdesktop@local.shell-extension.zip` from the [GitHub release](https://github.com/kutybrm/macdesktop/releases/tag/v0.1.0-beta.1).
+You can upgrade an existing MacDesktop installation with the same steps. Orbis Desktop uses the same extension ID and settings schema.
+
+1. Download `macdesktop@local.shell-extension.zip` from the [GitHub release](https://github.com/kutybrm/orbis-desktop/releases/tag/v0.1.0-beta.2).
 2. Open a terminal in the folder containing the download and run:
 
    ```sh
@@ -10,7 +12,7 @@ Use GNOME Shell 50 on Wayland. The beta was verified on GNOME Shell 50.6. Nautil
    ```
 
 3. Log out of GNOME and log back in so Shell loads the installed version.
-4. If MacDesktop is disabled, enable it in the Extensions app or run:
+4. If Orbis Desktop is disabled, enable it in the Extensions app or run:
 
    ```sh
    gnome-extensions enable macdesktop@local
