@@ -4,7 +4,7 @@ Use GNOME Shell 50 on Wayland. The beta was verified on GNOME Shell 50.6. Nautil
 
 You can upgrade an existing MacDesktop installation with the same steps. Orbis Desktop uses the same extension ID and settings schema.
 
-1. Download `macdesktop@local.shell-extension.zip` from the [GitHub release](https://github.com/kutybrm/orbis-desktop/releases/tag/v0.1.0-beta.2).
+1. Download `macdesktop@local.shell-extension.zip` from the [GitHub release](https://github.com/kutybrm/orbis-desktop/releases/tag/v0.1.0-beta.3).
 2. Open a terminal in the folder containing the download and run:
 
    ```sh

@@ -14,6 +14,10 @@ export XDG_CACHE_HOME="$profile/cache" XDG_STATE_HOME="$profile/state"
 export GSETTINGS_BACKEND=keyfile GDK_BACKEND=wayland
 export MACDESKTOP_TEST_LOG="$profile/shell.log"
 export MACDESKTOP_TEST_DISPLAY="macdesktop-${profile##*.}"
+# The older feature tests use Turkish labels in their fixtures.
+if [[ -z ${MACDESKTOP_TEST_LANGUAGE:-} ]]; then
+    export LANGUAGE=tr
+fi
 printf 'Temporary DevKit profile and logs: %s\n' "$profile"
 
 extensions="$XDG_DATA_HOME/gnome-shell/extensions"
@@ -23,7 +27,7 @@ mkdir -p "$extensions/macdesktop@local" "$extensions/macdesktop-test-runner@loca
 if [[ -n ${MACDESKTOP_TEST_GTK_CSS_DIR:-} ]]; then
     cp -LR "$MACDESKTOP_TEST_GTK_CSS_DIR" "$XDG_CONFIG_HOME/gtk-4.0"
 fi
-cp "$root"/{extension.js,metadata.json,stylesheet.css,desktop-input.js,quick-look.js,file-info.js,media-preview.js,desktop-shortcuts.js} "$extensions/macdesktop@local/"
+cp "$root"/{extension.js,metadata.json,stylesheet.css,desktop-input.js,quick-look.js,file-info.js,media-preview.js,desktop-shortcuts.js,localization.js} "$extensions/macdesktop@local/"
 cp -R "$root/schemas" "$extensions/macdesktop@local/"
 glib-compile-schemas --strict "$extensions/macdesktop@local/schemas"
 cp -Lr "$liquidglass" "$extensions/liquidglass-widgets@local"
@@ -56,6 +60,12 @@ gsettings set org.gnome.shell welcome-dialog-last-shown-version "${version##* }"
 gsettings set org.gnome.desktop.interface enable-hot-corners false
 gsettings set org.gnome.shell disable-user-extensions false
 gsettings set org.gnome.shell enabled-extensions "['macdesktop-test-runner@local', 'liquidglass-widgets@local', 'macdesktop@local']"
+if [[ ${MACDESKTOP_CAPTURE:-0} == 1 && -n ${MACDESKTOP_TEST_LANGUAGE:-} ]]; then
+    gsettings set org.gnome.desktop.background picture-uri "''"
+    gsettings set org.gnome.desktop.background picture-uri-dark "''"
+    gsettings set org.gnome.desktop.background color-shading-type solid
+    gsettings set org.gnome.desktop.background primary-color '#263f58'
+fi
 gsettings --schemadir "$extensions/liquidglass-widgets@local/schemas" set \
     org.gnome.shell.extensions.liquidglass-widgets clock-analog-enabled true
 

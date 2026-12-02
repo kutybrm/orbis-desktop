@@ -8,6 +8,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ModalDialog, State} from 'resource:///org/gnome/shell/ui/modalDialog.js';
+import {t} from './localization.js';
 
 const TEXT_LIMIT = 64 * 1024;
 const IMAGE_LIMIT = 32 * 1024 * 1024;
@@ -95,11 +96,11 @@ export class QuickLook {
         this.dialog = new ModalDialog({styleClass: 'macdesktop-preview-dialog', shellReactive: true});
         this.dialog.buttonLayout.hide();
         const toolbar = new St.BoxLayout({style_class: 'macdesktop-preview-toolbar'});
-        const close = iconButton('window-close-symbolic', 'Hızlı Bakış’ı kapat', () => this.dialog.close());
+        const close = iconButton('window-close-symbolic', t('Close Quick Look'), () => this.dialog.close());
         toolbar.add_child(close);
         if (entries.length > 1) {
-            this._previous = iconButton('go-previous-symbolic', 'Önceki öğe', () => this._step(-1));
-            this._next = iconButton('go-next-symbolic', 'Sonraki öğe', () => this._step(1));
+            this._previous = iconButton('go-previous-symbolic', t('Previous item'), () => this._step(-1));
+            this._next = iconButton('go-next-symbolic', t('Next item'), () => this._step(1));
             toolbar.add_child(this._previous);
             toolbar.add_child(this._next);
         }
@@ -107,7 +108,7 @@ export class QuickLook {
         this.title.x_expand = true;
         this.title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         toolbar.add_child(this.title);
-        const open = new St.Button({label: 'Aç', can_focus: true, style_class: 'macdesktop-preview-control'});
+        const open = new St.Button({label: t('Open'), can_focus: true, style_class: 'macdesktop-preview-control'});
         open.connect('clicked', () => {
             const entry = this._entries[this._index];
             const time = global.get_current_time();
@@ -178,7 +179,7 @@ export class QuickLook {
             this._previous.reactive = this._previous.can_focus = this._index > 0;
             this._next.reactive = this._next.can_focus = this._index < this._entries.length - 1;
         }
-        this._replaceBody(label('Yükleniyor…', 'macdesktop-preview-status'));
+        this._replaceBody(label(t('Loading…'), 'macdesktop-preview-status'));
         let preview;
         try {
             if (entry.kind.startsWith('audio/') || entry.kind.startsWith('video/')) {
@@ -229,14 +230,14 @@ export class QuickLook {
     }
 
     _textPreview(text, truncated) {
-        const content = label(text || 'Boş dosya', 'macdesktop-preview-text');
+        const content = label(text || t('Empty file'), 'macdesktop-preview-text');
         content.clutter_text.line_wrap = true;
         content.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
         content.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
         const document = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
         document.add_child(content);
         if (truncated)
-            document.add_child(label('Önizleme dosyanın ilk bölümünü gösteriyor.', 'macdesktop-preview-status'));
+            document.add_child(label(t('Only the beginning of the file is shown.'), 'macdesktop-preview-status'));
         const scroll = new St.ScrollView({
             style_class: 'macdesktop-preview-document',
             hscrollbar_policy: St.PolicyType.NEVER,
@@ -270,7 +271,7 @@ export class QuickLook {
             y_align: Clutter.ActorAlign.CENTER,
         });
         details.add_child(new St.Icon({gicon: entry.baseIcon, icon_size: 72}));
-        const kind = entry.isDirectory ? 'Klasör' : Gio.content_type_get_description(entry.kind || 'application/octet-stream');
+        const kind = entry.isDirectory ? t('Folder') : Gio.content_type_get_description(entry.kind || 'application/octet-stream');
         details.add_child(label(entry.isDirectory ? kind : `${kind} · ${GLib.format_size(entry.size)}`,
             'macdesktop-preview-status'));
         if (entry.modified) {

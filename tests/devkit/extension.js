@@ -118,6 +118,16 @@ export default class TestRunner extends Extension {
                 'both icons receive pointer input');
         }
 
+        const language = GLib.getenv('MACDESKTOP_TEST_LANGUAGE');
+        if (language) {
+            await this._testLocalization(extension, first, second, clock, language, center, click, pick);
+            manager.disableExtension('macdesktop@local');
+            await wait();
+            console.log('MACDESKTOP DONE');
+            global.context.terminate();
+            return;
+        }
+
         if (GLib.getenv('MACDESKTOP_TEST_TRANSFER') === '1') {
             await this._testNativeTransfers(extension, first, second, clock, moveTo, move, button, center, pick, click);
             manager.disableExtension('macdesktop@local');
@@ -606,6 +616,80 @@ export default class TestRunner extends Extension {
         console.log('MACDESKTOP DONE');
         global.context.terminate();
     }
+    async _testLocalization(extension, first, second, clock, language, center, click, pick) {
+        check(language === 'tr' || language === 'en', 'a supported UI language is expected');
+        const expected = (english, turkish) => language === 'tr' ? turkish : english;
+        const action = (menu, label) => menu._getMenuItems().find(item => item.label?.text === label);
+        const labels = actor => actor instanceof St.Label ? [actor.text] : actor.get_children().flatMap(labels);
+        const dismiss = async dialog => {
+            dialog.close();
+            await wait(250);
+        };
+        const capture = async name => {
+            if (GLib.getenv('MACDESKTOP_CAPTURE') !== '1')
+                return;
+            await wait(250);
+            const directory = GLib.path_get_dirname(GLib.getenv('MACDESKTOP_TEST_LOG'));
+            const stream = Gio.File.new_for_path(GLib.build_filenamev([directory, name]))
+                .create(Gio.FileCreateFlags.PRIVATE, null);
+            try {
+                await new Shell.Screenshot().screenshot(false, stream);
+            } finally {
+                stream.close(null);
+            }
+        };
+
+        const trash = extension._shortcuts.find(item => item.name === '/trash');
+        check(trash?.displayName === expected('Trash', 'Çöp Kutusu'), 'the Trash icon uses the chosen language');
+        const wallpaper = extension._desktopMenus.values().next().value?.section;
+        const sort = wallpaper && action(wallpaper, expected('Sort By', 'Sırala'));
+        check(sort && action(sort.menu, expected('Snap to Grid', 'Izgaraya Yapış')),
+            'the wallpaper menu and sorting choices use the chosen language');
+        await click(center(first.button), () => extension._menu?.isOpen, false, Clutter.BUTTON_SECONDARY);
+        const menu = extension._menu;
+        check(menu?.isOpen && action(menu, expected('Rename…', 'Yeniden Adlandır…')) &&
+            action(menu, expected('Move to Trash', 'Çöpe Taşı')), 'the file context menu uses the chosen language');
+        const tags = action(menu, expected('Color Tags', 'Renk Etiketleri'));
+        check(tags && action(tags.menu, expected('Blue', 'Mavi')), 'color tag names use the chosen language');
+        const quickLook = action(menu, expected('Quick Look', 'Hızlı Bakış'));
+        check(quickLook, 'Quick Look is named in the chosen language');
+        if (language === 'en')
+            await capture('english-context-menu.png');
+        quickLook.activate(null);
+        await wait();
+        const preview = extension._quickLook;
+        const toolbar = preview?.dialog.contentLayout.get_first_child();
+        check(toolbar?.get_children().some(child => child.label === expected('Open', 'Aç')),
+            'Quick Look controls use the chosen language');
+        await dismiss(preview.dialog);
+
+        extension._showFileInfo([first, second]);
+        const info = extension._infoDialog;
+        const infoLabels = info && labels(info.contentLayout);
+        check(infoLabels?.includes(expected('2 items', '2 öğe')) &&
+            infoLabels.includes(expected('1 file · 1 folder', '1 dosya · 1 klasör')),
+        'Get Info translates selection counts');
+        await dismiss(info);
+
+        extension._showViewOptions();
+        const view = extension._viewDialog;
+        check(view && labels(view.contentLayout).includes(expected('Show View Options', 'Görünüm Seçenekleri')),
+            'the view options dialog uses the chosen language');
+        if (language === 'tr')
+            await capture('turkish-view-options.png');
+        await dismiss(view);
+
+        extension._showShortcutPicker();
+        const picker = extension._shortcutPicker;
+        check(picker?.accessible_name === expected('Add Application Shortcut', 'Uygulama Kısayolu Ekle'),
+            'the shortcut picker uses the chosen language');
+        await dismiss(picker);
+
+        const clockActor = pick(center(clock));
+        check(clockActor && clock.contains(clockActor) && !global.stage.get_grab_actor(),
+            'localized dialogs release input back to the LiquidGlass desktop');
+    }
+
     async _testShortcuts(manager, extension, first, clock, center, click, moveTo, move, button) {
         const appId = 'macdesktop-test-app.desktop';
         const app = () => extension._shortcuts.find(item => item.shortcut.appId === appId);

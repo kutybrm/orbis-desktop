@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GioUnix from 'gi://GioUnix';
@@ -18,28 +20,29 @@ import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 import {TAG_ATTRIBUTE, TAG_COLORS, changeTags, createFileInfoDialog, readTags, tagDot, tagNames} from './file-info.js';
 import {QuickLook} from './quick-look.js';
 import {createShortcutPicker} from './desktop-shortcuts.js';
+import {t} from './localization.js';
 
 const EDGE_MARGIN = 24;
 const FILE_ATTRIBUTES = `standard::name,standard::display-name,standard::type,standard::icon,standard::is-hidden,standard::is-backup,standard::is-symlink,standard::content-type,standard::size,time::created,time::modified,thumbnail::path,thumbnail::is-valid,${TAG_ATTRIBUTE}`;
 const SORT_OPTIONS = [
-    ['name', 'Ad'],
-    ['kind', 'Tür'],
-    ['modified', 'Değiştirilme Tarihi'],
-    ['size', 'Boyut'],
-    ['manual', 'Izgaraya Yapış'],
-    ['free', 'Elle'],
+    ['name', t('Name')],
+    ['kind', t('Kind')],
+    ['modified', t('Date Modified')],
+    ['size', t('Size')],
+    ['manual', t('Snap to Grid')],
+    ['free', t('None')],
 ];
 const POSITION_KEYS = ['manual-positions', 'free-positions'];
 
 const VIEW_RANGES = [
-    ['icon-size', 'İkon boyutu', 32, 112],
-    ['grid-gap', 'Izgara aralığı', 0, 36],
-    ['label-size', 'Yazı boyutu', 10, 18],
+    ['icon-size', t('Icon size'), 32, 112],
+    ['grid-gap', t('Grid spacing'), 0, 36],
+    ['label-size', t('Text size'), 10, 18],
 ];
 const VIEW_TOGGLES = [
-    ['label-on-right', 'Etiketler ikonun sağında'],
-    ['show-icon-previews', 'İkon önizlemelerini göster'],
-    ['use-system-folder-icons', 'Sistem klasör ikonlarını kullan'],
+    ['label-on-right', t('Labels to the right of icons')],
+    ['show-icon-previews', t('Show icon previews')],
+    ['use-system-folder-icons', t('Use system folder icons')],
 ];
 const COPIED_FILES = 'x-special/gnome-copied-files';
 const TRASH_SHORTCUT = '/trash';
@@ -314,7 +317,7 @@ export default class MacDesktop extends Extension {
             add(`/app/${id}`, app.get_name(), icon, {appId: id});
         }
         if (this._settings.get_boolean('show-trash'))
-            add(TRASH_SHORTCUT, 'Çöp Kutusu', this._trashIcon(), {});
+            add(TRASH_SHORTCUT, t('Trash'), this._trashIcon(), {});
         for (const {button} of previous.values()) {
             if (this._menu?.sourceActor === button) {
                 this._menu.close(PopupAnimation.NONE);
@@ -565,8 +568,8 @@ export default class MacDesktop extends Extension {
         this._menu = menu;
         menu.actor.add_style_class_name('macdesktop-context-menu');
         if (entry.shortcut) {
-            menu.addAction('Aç', event => this._openEntry(entry, event?.get_time() ?? global.get_current_time()));
-            menu.addAction(entry.shortcut.appId ? 'Kısayolu Kaldır' : 'Çöp Kutusu’nu Gizle', () => {
+            menu.addAction(t('Open'), event => this._openEntry(entry, event?.get_time() ?? global.get_current_time()));
+            menu.addAction(entry.shortcut.appId ? t('Remove Shortcut') : t('Hide Trash'), () => {
                 menu.close(PopupAnimation.NONE);
                 if (entry.shortcut.appId)
                     this._removeAppShortcut(entry);
@@ -578,32 +581,32 @@ export default class MacDesktop extends Extension {
         }
         const selected = this._entries.filter(item => this._selectedNames.has(item.name));
         if (selected.length > 1 && !this._history?.pending && !this._fileOperationPending) {
-            menu.addAction('Seçimle Yeni Klasör…', () => {
+            menu.addAction(t('New Folder with Selection…'), () => {
                 menu.close();
-                this._showNameDialog('Seçimle Yeni Klasör', 'Yeni Klasör', 'Oluştur',
+                this._showNameDialog(t('New Folder with Selection'), t('New Folder'), t('Create'),
                     (name, request) => this._groupInFolder(entry, selected, name, request));
             });
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         }
-        menu.addAction('Aç', event => this._openSelection(selected, event?.get_time() ?? global.get_current_time()));
-        menu.addAction('Hızlı Bakış', () => {
+        menu.addAction(t('Open'), event => this._openSelection(selected, event?.get_time() ?? global.get_current_time()));
+        menu.addAction(t('Quick Look'), () => {
             menu.close();
             this._showQuickLook(selected);
         });
-        menu.addAction(selected.length === 1 ? 'Bilgi Al' : 'Özet Bilgi Al', () => {
+        menu.addAction(selected.length === 1 ? t('Get Info') : t('Get Summary Info'), () => {
             menu.close();
             this._showFileInfo(selected);
         });
         const apps = this._commonApps(selected);
         if (apps.length) {
-            const openWith = new PopupMenu.PopupSubMenuMenuItem('Birlikte Aç');
+            const openWith = new PopupMenu.PopupSubMenuMenuItem(t('Open With'));
             for (const app of apps) {
                 openWith.menu.addAction(app.get_display_name(), event =>
                     this._openSelection(selected, event?.get_time() ?? global.get_current_time(), app));
             }
             menu.addMenuItem(openWith);
         }
-        menu.addAction('Yeniden Adlandır…', () => {
+        menu.addAction(t('Rename…'), () => {
             menu.close();
             if (selected.length === 1)
                 this._showRenameDialog(entry);
@@ -611,10 +614,10 @@ export default class MacDesktop extends Extension {
                 this._showBatchRenameDialog(selected);
         });
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        menu.addAction('Kopyala', () => this._copySelection(selected));
-        menu.addAction('Çoğalt', () => this._runFileOperation('Çoğaltılamadı', request =>
+        menu.addAction(t('Copy'), () => this._copySelection(selected));
+        menu.addAction(t('Duplicate'), () => this._runFileOperation(t('Could not duplicate the selection'), request =>
             this._copyToDesktop(selected.map(item => item.file), true, request)));
-        menu.addAction('Çöpe Taşı', () => this._runFileOperation('Çöpe taşınamadı', request =>
+        menu.addAction(t('Move to Trash'), () => this._runFileOperation(t('Could not move files to Trash'), request =>
             this._trashSelection(selected, request)));
         if (selected.every(item => !item.isSymlink)) {
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -631,10 +634,10 @@ export default class MacDesktop extends Extension {
     }
 
     _addTagMenu(menu, selected) {
-        const submenu = new PopupMenu.PopupSubMenuMenuItem('Renk Etiketleri');
+        const submenu = new PopupMenu.PopupSubMenuMenuItem(t('Color Tags'));
         const apply = color => {
             menu.close();
-            this._runFileOperation('Renk etiketleri kaydedilemedi', request => changeTags(selected, color, request));
+            this._runFileOperation(t('Could not save color tags'), request => changeTags(selected, color, request));
         };
         for (const [color, [name]] of TAG_COLORS) {
             const item = submenu.menu.addAction(name, () => apply(color));
@@ -644,7 +647,7 @@ export default class MacDesktop extends Extension {
         }
         if (selected.some(entry => entry.tags.length)) {
             submenu.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-            submenu.menu.addAction('Etiketleri Kaldır', () => apply(null));
+            submenu.menu.addAction(t('Clear Tags'), () => apply(null));
         }
         menu.addMenuItem(submenu);
     }
@@ -662,7 +665,7 @@ export default class MacDesktop extends Extension {
     }
 
     _showBatchRenameDialog(selected) {
-        this._showNameDialog('Adların Başına Metin Ekle', '', 'Yeniden Adlandır', async (prefix, request) => {
+        this._showNameDialog(t('Add a Prefix to Names'), '', t('Rename'), async (prefix, request) => {
             const entries = selected.toSorted((a, b) => b.name.length - a.name.length);
             const renames = entries.map(item => [item, this._directory.get_child(prefix + item.name)]);
             await this._moveFiles(renames.map(([item, destination]) => [item.file, destination]), request);
@@ -677,7 +680,7 @@ export default class MacDesktop extends Extension {
     }
 
     _showRenameDialog(entry) {
-        this._showNameDialog('Yeniden Adlandır', entry.displayName, 'Yeniden Adlandır',
+        this._showNameDialog(t('Rename'), entry.displayName, t('Rename'),
             (name, request) => name === entry.displayName ? null :
                 entry.file.set_display_name_async(name, GLib.PRIORITY_DEFAULT, request), entry.name);
     }
@@ -714,7 +717,7 @@ export default class MacDesktop extends Extension {
                 return;
             const name = input.text;
             if (!name.trim() || name.includes('/') || name === '.' || name === '..') {
-                showError('Geçerli bir dosya adı gir.');
+                showError(t('Enter a valid file name.'));
                 return;
             }
 
@@ -739,7 +742,7 @@ export default class MacDesktop extends Extension {
             } catch (error) {
                 if (!request.is_cancelled())
                     showError(error.matches?.(Gio.io_error_quark(), Gio.IOErrorEnum.EXISTS)
-                        ? 'Bu ad zaten kullanılıyor.' : error.message);
+                        ? t('This name is already in use.') : error.message);
             } finally {
                 pending = false;
             }
@@ -747,7 +750,7 @@ export default class MacDesktop extends Extension {
 
         input.clutter_text.connect('activate', save);
         dialog.setButtons([
-            {label: 'Vazgeç', action: () => {
+            {label: t('Cancel'), action: () => {
                 if (!pending)
                     dialog.close();
             }, key: Clutter.KEY_Escape},
@@ -785,7 +788,7 @@ export default class MacDesktop extends Extension {
             }
             if (restoreErrors.length) {
                 console.error(new AggregateError([error, ...restoreErrors]));
-                throw new Error('Taşıma tamamlanamadı. Masaüstünü ve yeni klasörü kontrol et.');
+                throw new Error(t('The move could not be completed. Check the desktop and the new folder.'));
             }
             throw error;
         }
@@ -927,7 +930,7 @@ export default class MacDesktop extends Extension {
         try {
             identity = await this._fileIdentity(folder, request);
             if (!created && identity !== group.identity)
-                throw new Error('Oluşturulan klasör değişmiş.');
+                throw new Error(t('The folder that was created has changed.'));
             await this._moveFiles(records.map(({source, target}) => [source, target]), request);
         } catch (error) {
             if (created) {
@@ -935,7 +938,7 @@ export default class MacDesktop extends Extension {
                     await folder.delete_async(GLib.PRIORITY_DEFAULT, null);
                 } catch (cleanupError) {
                     console.error(cleanupError);
-                    throw new Error('Taşıma tamamlanamadı. Masaüstünü ve yeni klasörü kontrol et.');
+                    throw new Error(t('The move could not be completed. Check the desktop and the new folder.'));
                 }
             }
             throw error;
@@ -966,7 +969,7 @@ export default class MacDesktop extends Extension {
         try {
             for (const item of group.records) {
                 if (await this._fileIdentity(item.source, request) !== (item.createdBy?.identity ?? item.identity))
-                    throw new Error(`“${item.name}” masaüstünde değişmiş.`);
+                    throw new Error(t('“{0}” has changed on the desktop.', item.name));
             }
             await this._moveIntoGroup(group, request);
             history.redo.pop();
@@ -980,8 +983,8 @@ export default class MacDesktop extends Extension {
             }
         } catch (error) {
             if (!request.is_cancelled()) {
-                Main.notifyError('Yinelenemedi', error.matches?.(Gio.io_error_quark(), Gio.IOErrorEnum.EXISTS)
-                    ? 'Aynı adı kullanan bir öğe var.' : error.message);
+                Main.notifyError(t('Could not redo'), error.matches?.(Gio.io_error_quark(), Gio.IOErrorEnum.EXISTS)
+                    ? t('An item with that name already exists.') : error.message);
             }
         } finally {
             history.pending = false;
@@ -998,16 +1001,16 @@ export default class MacDesktop extends Extension {
         const request = this._operations;
         try {
             if (await this._fileIdentity(undo.folder, request) !== undo.identity)
-                throw new Error('Oluşturulan klasör değişmiş.');
+                throw new Error(t('The folder that was created has changed.'));
             for (const item of undo.records) {
                 if (await this._fileIdentity(item.target, request) !== (item.createdBy?.identity ?? item.identity))
-                    throw new Error(`“${item.name}” klasörde değişmiş.`);
+                    throw new Error(t('“{0}” has changed in the folder.', item.name));
             }
             await this._moveFiles(undo.records.map(({source, target}) => [target, source]), request);
         } catch (error) {
             if (!request.is_cancelled()) {
-                Main.notifyError('Geri alınamadı', error.matches?.(Gio.io_error_quark(), Gio.IOErrorEnum.EXISTS)
-                    ? 'Masaüstünde aynı ada sahip bir öğe var.' : error.message);
+                Main.notifyError(t('Could not undo'), error.matches?.(Gio.io_error_quark(), Gio.IOErrorEnum.EXISTS)
+                    ? t('An item with that name already exists on the desktop.') : error.message);
             }
             history.pending = false;
             return;
@@ -1021,7 +1024,7 @@ export default class MacDesktop extends Extension {
             }
         } catch (error) {
             if (!error.matches?.(Gio.io_error_quark(), Gio.IOErrorEnum.NOT_EMPTY) && !request.is_cancelled())
-                Main.notifyError('Öğeler geri alındı', `Klasör kaldırılamadı: ${error.message}`);
+                Main.notifyError(t('Items restored'), t('Could not remove the folder: {0}', error.message));
         }
 
         history.undo.pop();
@@ -1107,7 +1110,7 @@ export default class MacDesktop extends Extension {
             if (!app.launch(entries.map(item => item.file), context))
                 throw new Error(app.get_display_name());
         } catch (error) {
-            Main.notifyError('Öğeler açılamadı', error.message);
+            Main.notifyError(t('Could not open the items'), error.message);
         }
     }
 
@@ -1128,7 +1131,7 @@ export default class MacDesktop extends Extension {
             if (entry.shortcut?.appId) {
                 const app = this._appSystem.lookup_app(entry.shortcut.appId);
                 if (!app)
-                    throw new Error('Uygulama bulunamadı.');
+                    throw new Error(t('Application not found.'));
                 app.activate();
                 return;
             }
@@ -1139,7 +1142,7 @@ export default class MacDesktop extends Extension {
                 await Gio.AppInfo.launch_default_for_uri_async(uri, context, null);
         } catch (error) {
             console.error(error);
-            Main.notifyError('Orbis Desktop', 'Could not open the desktop item.');
+            Main.notifyError('Orbis Desktop', t('Could not open the desktop item.'));
         }
     }
 
@@ -1152,7 +1155,7 @@ export default class MacDesktop extends Extension {
     }
 
     _pasteFromClipboard() {
-        this._runFileOperation('Yapıştırılamadı', async request => {
+        this._runFileOperation(t('Could not paste'), async request => {
             const clipboard = St.Clipboard.get_default();
             const type = St.ClipboardType.CLIPBOARD;
             const mime = clipboard.get_mimetypes(type).includes(COPIED_FILES) ? COPIED_FILES : 'text/uri-list';
@@ -1190,7 +1193,7 @@ export default class MacDesktop extends Extension {
                     const suffix = !isDirectory && dot > 0 ? name.slice(dot) : '';
                     const stem = suffix ? name.slice(0, dot) : name;
                     for (let index = 1; ; index++) {
-                        name = `${stem} kopyası${index > 1 ? ` ${index}` : ''}${suffix}`;
+                        name = t('{0} copy{1}{2}', stem, index > 1 ? ` ${index}` : '', suffix);
                         if (!names.has(name) && !directory.get_child(name).query_exists(request))
                             break;
                     }
@@ -1198,7 +1201,7 @@ export default class MacDesktop extends Extension {
 
                 const target = directory.get_child(name);
                 if (source.equal(directory) || directory.has_prefix(source))
-                    throw new Error('Bir klasör kendi içine kopyalanamaz.');
+                    throw new Error(t('A folder cannot be copied into itself.'));
                 const staged = staging.get_child(name);
                 await this._copyTree(source, staged, stagingIdentity, created, request);
                 moves.push([staged, target]);
@@ -1230,7 +1233,7 @@ export default class MacDesktop extends Extension {
         }
 
         if (stagingIdentity && info.get_attribute_string('id::file') === stagingIdentity)
-            throw new Error('Bir klasör kendi içine kopyalanamaz.');
+            throw new Error(t('A folder cannot be copied into itself.'));
 
         await target.make_directory_async(GLib.PRIORITY_DEFAULT, null);
         created.push(target);
@@ -1492,20 +1495,20 @@ export default class MacDesktop extends Extension {
         } else {
             const files = message.uris.map(uri => Gio.File.new_for_uri(uri));
             if (target?.name === TRASH_SHORTCUT)
-                this._runFileOperation('Çöpe taşınamadı', request => this._trashFiles(files, request));
+                this._runFileOperation(t('Could not move files to Trash'), request => this._trashFiles(files, request));
             else
-                this._runFileOperation('Dosyalar alınamadı', request => this._copyToDesktop(
+                this._runFileOperation(t('Could not receive files'), request => this._copyToDesktop(
                     files, false, request, target?.isDirectory ? target.file : this._directory));
         }
     }
 
     _dropFilesOnTarget(items, target, copy) {
         if (target?.name === TRASH_SHORTCUT) {
-            this._runFileOperation('Çöpe taşınamadı', request => this._trashSelection(items, request));
+            this._runFileOperation(t('Could not move files to Trash'), request => this._trashSelection(items, request));
             return true;
         }
         if (target?.isDirectory) {
-            this._runFileOperation(copy ? 'Dosyalar kopyalanamadı' : 'Dosyalar taşınamadı',
+            this._runFileOperation(copy ? t('Could not copy files') : t('Could not move files'),
                 request => this._dropIntoFolder(items, target, copy, request));
             return true;
         }
@@ -1523,23 +1526,23 @@ export default class MacDesktop extends Extension {
                 continue;
 
             const section = new PopupMenu.PopupMenuSection();
-            section.addAction('Yeni Klasör…', () => {
+            section.addAction(t('New Folder…'), () => {
                 menu.close();
-                this._showNameDialog('Yeni Klasör', 'Yeni Klasör', 'Oluştur', async (name, request) => {
+                this._showNameDialog(t('New Folder'), t('New Folder'), t('Create'), async (name, request) => {
                     const folder = this._directory.get_child(name);
                     await folder.make_directory_async(GLib.PRIORITY_DEFAULT, request);
                     return folder;
                 });
             });
-            section.addAction('Uygulama Kısayolu Ekle…', () => {
+            section.addAction(t('Add Application Shortcut…'), () => {
                 menu.close();
                 this._showShortcutPicker();
             });
-            const trash = section.addAction('Çöp Kutusu’nu Göster', () => {
+            const trash = section.addAction(t('Show Trash'), () => {
                 this._settings.set_boolean('show-trash', true);
                 menu.close();
             });
-            const submenu = new PopupMenu.PopupSubMenuMenuItem('Sırala');
+            const submenu = new PopupMenu.PopupSubMenuMenuItem(t('Sort By'));
             section.addMenuItem(submenu);
             const choices = SORT_OPTIONS.map(([key, label]) => {
                 const item = submenu.menu.addAction(label, () => {
@@ -1548,12 +1551,12 @@ export default class MacDesktop extends Extension {
                 });
                 return [key, item];
             });
-            const paste = section.addAction('Yapıştır', () => this._pasteFromClipboard());
-            const arrange = section.addAction('Düzenle', () => {
+            const paste = section.addAction(t('Paste'), () => this._pasteFromClipboard());
+            const arrange = section.addAction(t('Clean Up'), () => {
                 this._arrangeOnce('name');
                 menu.close();
             });
-            const arrangeBy = new PopupMenu.PopupSubMenuMenuItem('Ölçüte Göre Düzenle');
+            const arrangeBy = new PopupMenu.PopupSubMenuMenuItem(t('Clean Up By'));
             section.addMenuItem(arrangeBy);
             for (const [key, label] of SORT_OPTIONS) {
                 if (key !== 'manual' && key !== 'free') {
@@ -1563,7 +1566,7 @@ export default class MacDesktop extends Extension {
                     });
                 }
             }
-            section.addAction('Görünüm Seçenekleri…', () => {
+            section.addAction(t('Show View Options…'), () => {
                 menu.close();
                 this._showViewOptions();
             });
@@ -1663,7 +1666,7 @@ export default class MacDesktop extends Extension {
             orientation: Clutter.Orientation.VERTICAL,
             style_class: 'macdesktop-view-options',
         });
-        content.add_child(new St.Label({text: 'Görünüm Seçenekleri', style_class: 'macdesktop-view-title'}));
+        content.add_child(new St.Label({text: t('Show View Options'), style_class: 'macdesktop-view-title'}));
         for (const [key, title, min, max] of VIEW_RANGES) {
             const current = this._settings.get_int(key);
             const description = new St.Label({text: `${title} · ${current} px`});
@@ -1691,7 +1694,7 @@ export default class MacDesktop extends Extension {
             content.add_child(toggle);
         }
         dialog.contentLayout.add_child(content);
-        dialog.setButtons([{label: 'Bitti', action: () => dialog.close(), default: true, key: Clutter.KEY_Escape}]);
+        dialog.setButtons([{label: t('Done'), action: () => dialog.close(), default: true, key: Clutter.KEY_Escape}]);
         if (!dialog.open())
             dialog.destroy();
     }
@@ -1823,7 +1826,7 @@ export default class MacDesktop extends Extension {
             case Clutter.KEY_d:
                 if (!selected.length)
                     return false;
-                this._runFileOperation('Çoğaltılamadı', request =>
+                this._runFileOperation(t('Could not duplicate the selection'), request =>
                     this._copyToDesktop(selected.map(item => item.file), true, request));
                 return true;
             case Clutter.KEY_o:
@@ -1833,7 +1836,7 @@ export default class MacDesktop extends Extension {
             case Clutter.KEY_BackSpace:
                 if (!selected.length)
                     return false;
-                this._runFileOperation('Çöpe taşınamadı', request => this._trashSelection(selected, request));
+                this._runFileOperation(t('Could not move files to Trash'), request => this._trashSelection(selected, request));
                 return true;
             default:
                 return false;
@@ -1855,7 +1858,7 @@ export default class MacDesktop extends Extension {
             return true;
         }
         if (symbol === Clutter.KEY_Delete && selected.length) {
-            this._runFileOperation('Çöpe taşınamadı', request => this._trashSelection(selected, request));
+            this._runFileOperation(t('Could not move files to Trash'), request => this._trashSelection(selected, request));
             return true;
         }
 
@@ -2028,8 +2031,8 @@ export default class MacDesktop extends Extension {
         }
 
         if (!request.is_cancelled())
-            Main.notify('Orbis Desktop', copy ? `${target.displayName} klasörüne kopyalandı.`
-                : `${target.displayName} klasörüne taşındı.`);
+            Main.notify('Orbis Desktop', copy ? t('Copied to “{0}”.', target.displayName)
+                : t('Moved to “{0}”.', target.displayName));
     }
 
     _updateMarquee(drag, x, y) {

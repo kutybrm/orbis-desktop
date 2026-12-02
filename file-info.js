@@ -5,16 +5,17 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {ModalDialog} from 'resource:///org/gnome/shell/ui/modalDialog.js';
+import {t} from './localization.js';
 
 export const TAG_ATTRIBUTE = 'xattr::macdesktop-tags';
 export const TAG_COLORS = new Map([
-    ['red', ['Kırmızı', '#ff6967']],
-    ['orange', ['Turuncu', '#ffad55']],
-    ['yellow', ['Sarı', '#f2d46a']],
-    ['green', ['Yeşil', '#67cf91']],
-    ['blue', ['Mavi', '#6aaeff']],
-    ['purple', ['Mor', '#bc98f6']],
-    ['gray', ['Gri', '#abb4bf']],
+    ['red', [t('Red'), '#ff6967']],
+    ['orange', [t('Orange'), '#ffad55']],
+    ['yellow', [t('Yellow'), '#f2d46a']],
+    ['green', [t('Green'), '#67cf91']],
+    ['blue', [t('Blue'), '#6aaeff']],
+    ['purple', [t('Purple'), '#bc98f6']],
+    ['gray', [t('Gray'), '#abb4bf']],
 ]);
 
 Gio._promisify(Gio.File.prototype, 'set_attributes_async');
@@ -54,7 +55,7 @@ export async function changeTags(entries, color, request) {
         const info = await file.query_info_async(`standard::is-symlink,${TAG_ATTRIBUTE}`,
             Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, GLib.PRIORITY_DEFAULT, request);
         if (info.get_is_symlink())
-            throw new Error('Sembolik bağlantılara renk etiketi eklenemiyor.');
+            throw new Error(t('Color tags cannot be added to symbolic links.'));
         const previous = info.get_attribute_string(TAG_ATTRIBUTE) ?? '';
         changes.push({file, previous, tags: new Set(parseTags(previous))});
     }
@@ -88,7 +89,7 @@ export async function changeTags(entries, color, request) {
         }
         if (restoreErrors.length) {
             console.error(new AggregateError([error, ...restoreErrors]));
-            throw new Error('Bazı etiket değişiklikleri geri alınamadı.');
+            throw new Error(t('Some tag changes could not be undone.'));
         }
         throw error;
     }
@@ -100,14 +101,14 @@ function formatDate(seconds) {
 
 export function createFileInfoDialog(entries) {
     const dialog = new ModalDialog({styleClass: 'macdesktop-info-dialog', shellReactive: true});
-    dialog.accessible_name = entries.length === 1 ? 'Bilgi Al' : 'Özet Bilgi Al';
+    dialog.accessible_name = entries.length === 1 ? t('Get Info') : t('Get Summary Info');
     const content = new St.BoxLayout({
         style_class: 'macdesktop-info-content',
         orientation: Clutter.Orientation.VERTICAL,
     });
     const single = entries.length === 1 ? entries[0] : null;
     const title = new St.Label({
-        text: single?.displayName ?? `${entries.length} öğe`,
+        text: single?.displayName ?? t('{0} items', entries.length),
         style_class: 'macdesktop-info-title',
         y_align: Clutter.ActorAlign.CENTER,
     });
@@ -139,22 +140,25 @@ export function createFileInfoDialog(entries) {
         section.add_child(row);
     };
     if (single) {
-        addRow('Tür', single.isDirectory ? 'Klasör' :
+        addRow(t('Kind'), single.isDirectory ? t('Folder') :
             Gio.content_type_get_description(single.kind || 'application/octet-stream'));
         if (!single.isDirectory)
-            addRow('Boyut', GLib.format_size(single.size));
-        addRow('Oluşturulma', formatDate(single.created));
-        addRow('Değiştirilme', formatDate(single.modified));
+            addRow(t('Size'), GLib.format_size(single.size));
+        addRow(t('Created'), formatDate(single.created));
+        addRow(t('Modified'), formatDate(single.modified));
     } else {
         const folders = entries.filter(entry => entry.isDirectory).length;
-        addRow('Seçim', `${entries.length - folders} dosya · ${folders} klasör`);
+        const files = entries.length - folders;
+        const fileCount = t(files === 1 ? '{0} file' : '{0} files', files);
+        const folderCount = t(folders === 1 ? '{0} folder' : '{0} folders', folders);
+        addRow(t('Selection'), `${fileCount} · ${folderCount}`);
         if (folders < entries.length)
-            addRow('Dosya boyutu', GLib.format_size(entries.reduce((total, entry) => total + entry.size, 0)));
+            addRow(t('File size'), GLib.format_size(entries.reduce((total, entry) => total + entry.size, 0)));
     }
-    addRow('Konum', entries[0].file.get_parent()?.get_parse_name());
+    addRow(t('Location'), entries[0].file.get_parent()?.get_parse_name());
     const colors = [...TAG_COLORS.keys()].filter(color => entries.every(entry => entry.tags.includes(color)));
-    addRow(single ? 'Etiketler' : 'Ortak etiketler', tagNames(colors));
+    addRow(single ? t('Tags') : t('Common tags'), tagNames(colors));
     dialog.contentLayout.add_child(content);
-    dialog.setButtons([{label: 'Kapat', action: () => dialog.close(), default: true, key: Clutter.KEY_Escape}]);
+    dialog.setButtons([{label: t('Close'), action: () => dialog.close(), default: true, key: Clutter.KEY_Escape}]);
     return dialog;
 }

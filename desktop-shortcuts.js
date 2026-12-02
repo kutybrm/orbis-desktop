@@ -4,16 +4,17 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {ModalDialog} from 'resource:///org/gnome/shell/ui/modalDialog.js';
+import {t} from './localization.js';
 
 export function createShortcutPicker(appSystem, pinned, add) {
     const dialog = new ModalDialog({styleClass: 'macdesktop-shortcut-dialog', shellReactive: true});
-    dialog.accessible_name = 'Uygulama Kısayolu Ekle';
+    dialog.accessible_name = t('Add Application Shortcut');
     const container = new St.BoxLayout({
         orientation: Clutter.Orientation.VERTICAL,
         style_class: 'macdesktop-shortcut-picker',
     });
-    const search = new St.Entry({hint_text: 'Uygulama ara', can_focus: true, x_expand: true});
-    const title = new St.Label({text: 'Uygulama Kısayolu Ekle', style_class: 'macdesktop-info-title'});
+    const search = new St.Entry({hint_text: t('Search applications'), can_focus: true, x_expand: true});
+    const title = new St.Label({text: t('Add Application Shortcut'), style_class: 'macdesktop-info-title'});
     const scroll = new St.ScrollView({
         height: 300,
         hscrollbar_policy: St.PolicyType.NEVER,
@@ -51,7 +52,7 @@ export function createShortcutPicker(appSystem, pinned, add) {
             rows.add_child(button);
         }
         if (!rows.get_n_children())
-            rows.add_child(new St.Label({text: 'Uygulama bulunamadı', style_class: 'macdesktop-preview-status'}));
+            rows.add_child(new St.Label({text: t('No applications found'), style_class: 'macdesktop-preview-status'}));
     };
     search.clutter_text.connect('text-changed', refresh);
     search.clutter_text.connect('activate', () => {
@@ -60,7 +61,7 @@ export function createShortcutPicker(appSystem, pinned, add) {
             choices[0].emit('clicked', 1);
     });
     dialog.setInitialKeyFocus(search);
-    dialog.setButtons([{label: 'Vazgeç', action: () => dialog.close(), key: Clutter.KEY_Escape}]);
+    dialog.setButtons([{label: t('Cancel'), action: () => dialog.close(), key: Clutter.KEY_Escape}]);
     refresh();
     return dialog;
 }

@@ -7,6 +7,7 @@ import GstVideo from 'gi://GstVideo?version=1.0';
 import St from 'gi://St';
 
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
+import {t} from './localization.js';
 
 function formatTime(time) {
     const seconds = Math.max(0, Math.floor(time / Gst.SECOND));
@@ -79,7 +80,7 @@ export class MediaPreview {
         this.playButton = new St.Button({
             style_class: 'macdesktop-preview-control',
             child: this._playIcon,
-            accessible_name: 'Oynat',
+            accessible_name: t('Play'),
             can_focus: false,
             reactive: false,
         });
@@ -87,7 +88,7 @@ export class MediaPreview {
         controls.add_child(this.playButton);
         this.progress = new Slider(0);
         this.progress.add_style_class_name('macdesktop-media-progress');
-        this.progress.accessible_name = 'Oynatma konumu';
+        this.progress.accessible_name = t('Playback position');
         this.progress.reactive = this.progress.can_focus = false;
         this.progress.connect('drag-begin', () => {
             this._dragging = true;
@@ -261,6 +262,6 @@ export class MediaPreview {
     _setPlaying(playing) {
         this._playing = playing;
         this._playIcon.icon_name = playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
-        this.playButton.accessible_name = playing ? 'Duraklat' : 'Oynat';
+        this.playButton.accessible_name = playing ? t('Pause') : t('Play');
     }
 }
