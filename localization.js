@@ -4,6 +4,10 @@ const [language] = GLib.get_language_names_with_category('LC_MESSAGES');
 const turkish = /^tr(?:$|[_\-.@])/i.test(language);
 
 const translations = new Map([
+    ['Desktop', 'Masaüstü'],
+    ['Layout', 'Yerleşim'],
+    ['Appearance', 'Görünüm'],
+    ['Desktop Items', 'Masaüstü Öğeleri'],
     ['Name', 'Ad'],
     ['Kind', 'Tür'],
     ['Date Modified', 'Değiştirilme Tarihi'],

@@ -3,8 +3,12 @@ set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 liquidglass=${LIQUIDGLASS_DIR:-${XDG_DATA_HOME:-"$HOME/.local/share"}/gnome-shell/extensions/liquidglass-widgets@local}
-if [[ -z ${WAYLAND_DISPLAY:-} || ! -f $liquidglass/metadata.json ]]; then
-    printf '%s\n' 'Run from a Wayland session with LiquidGlass installed, or set LIQUIDGLASS_DIR.' >&2
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then
+    printf '%s\n' 'Run from a Wayland session.' >&2
+    exit 1
+fi
+if [[ ${MACDESKTOP_TEST_NO_WIDGETS:-0} != 1 && ! -f $liquidglass/metadata.json ]]; then
+    printf '%s\n' 'Install LiquidGlass or set LIQUIDGLASS_DIR.' >&2
     exit 1
 fi
 
@@ -27,10 +31,15 @@ mkdir -p "$extensions/macdesktop@local" "$extensions/macdesktop-test-runner@loca
 if [[ -n ${MACDESKTOP_TEST_GTK_CSS_DIR:-} ]]; then
     cp -LR "$MACDESKTOP_TEST_GTK_CSS_DIR" "$XDG_CONFIG_HOME/gtk-4.0"
 fi
-cp "$root"/{extension.js,metadata.json,stylesheet.css,desktop-input.js,quick-look.js,file-info.js,media-preview.js,desktop-shortcuts.js,localization.js} "$extensions/macdesktop@local/"
+cp "$root"/{extension.js,metadata.json,stylesheet.css,desktop-input.js,quick-look.js,file-info.js,media-preview.js,desktop-shortcuts.js,localization.js,view-settings.js,prefs.js} "$extensions/macdesktop@local/"
 cp -R "$root/schemas" "$extensions/macdesktop@local/"
 glib-compile-schemas --strict "$extensions/macdesktop@local/schemas"
-cp -Lr "$liquidglass" "$extensions/liquidglass-widgets@local"
+enabled="'macdesktop-test-runner@local'"
+if [[ ${MACDESKTOP_TEST_NO_WIDGETS:-0} != 1 ]]; then
+    cp -Lr "$liquidglass" "$extensions/liquidglass-widgets@local"
+    enabled="$enabled, 'liquidglass-widgets@local'"
+fi
+enabled="$enabled, 'macdesktop@local'"
 cp "$root"/tests/devkit/{extension.js,metadata.json} "$extensions/macdesktop-test-runner@local/"
 printf 'sample\n' > "$desktop/aaa.txt"
 printf 'extra sample with a larger file size\n' > "$desktop/extra.txt"
@@ -59,15 +68,17 @@ version=$(gnome-shell --version)
 gsettings set org.gnome.shell welcome-dialog-last-shown-version "${version##* }"
 gsettings set org.gnome.desktop.interface enable-hot-corners false
 gsettings set org.gnome.shell disable-user-extensions false
-gsettings set org.gnome.shell enabled-extensions "['macdesktop-test-runner@local', 'liquidglass-widgets@local', 'macdesktop@local']"
+gsettings set org.gnome.shell enabled-extensions "[$enabled]"
 if [[ ${MACDESKTOP_CAPTURE:-0} == 1 && -n ${MACDESKTOP_TEST_LANGUAGE:-} ]]; then
     gsettings set org.gnome.desktop.background picture-uri "''"
     gsettings set org.gnome.desktop.background picture-uri-dark "''"
     gsettings set org.gnome.desktop.background color-shading-type solid
     gsettings set org.gnome.desktop.background primary-color '#263f58'
 fi
-gsettings --schemadir "$extensions/liquidglass-widgets@local/schemas" set \
-    org.gnome.shell.extensions.liquidglass-widgets clock-analog-enabled true
+if [[ ${MACDESKTOP_TEST_NO_WIDGETS:-0} != 1 ]]; then
+    gsettings --schemadir "$extensions/liquidglass-widgets@local/schemas" set \
+        org.gnome.shell.extensions.liquidglass-widgets clock-analog-enabled true
+fi
 
 status=0
 timeout --kill-after=5s 155s dbus-run-session -- sh -c '

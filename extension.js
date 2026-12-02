@@ -21,29 +21,11 @@ import {TAG_ATTRIBUTE, TAG_COLORS, changeTags, createFileInfoDialog, readTags, t
 import {QuickLook} from './quick-look.js';
 import {createShortcutPicker} from './desktop-shortcuts.js';
 import {t} from './localization.js';
+import {SORT_OPTIONS, VIEW_RANGES, VIEW_TOGGLES} from './view-settings.js';
 
 const EDGE_MARGIN = 24;
 const FILE_ATTRIBUTES = `standard::name,standard::display-name,standard::type,standard::icon,standard::is-hidden,standard::is-backup,standard::is-symlink,standard::content-type,standard::size,time::created,time::modified,thumbnail::path,thumbnail::is-valid,${TAG_ATTRIBUTE}`;
-const SORT_OPTIONS = [
-    ['name', t('Name')],
-    ['kind', t('Kind')],
-    ['modified', t('Date Modified')],
-    ['size', t('Size')],
-    ['manual', t('Snap to Grid')],
-    ['free', t('None')],
-];
 const POSITION_KEYS = ['manual-positions', 'free-positions'];
-
-const VIEW_RANGES = [
-    ['icon-size', t('Icon size'), 32, 112],
-    ['grid-gap', t('Grid spacing'), 0, 36],
-    ['label-size', t('Text size'), 10, 18],
-];
-const VIEW_TOGGLES = [
-    ['label-on-right', t('Labels to the right of icons')],
-    ['show-icon-previews', t('Show icon previews')],
-    ['use-system-folder-icons', t('Use system folder icons')],
-];
 const COPIED_FILES = 'x-special/gnome-copied-files';
 const TRASH_SHORTCUT = '/trash';
 const IMAGE_PREVIEW_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);

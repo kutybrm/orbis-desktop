@@ -48,7 +48,10 @@ export default class TestRunner extends Extension {
         const entry = name => extension._entries.find(item => item.name === name);
         const first = entry('aaa.txt');
         const second = entry('zzz-folder');
-        const clock = manager.lookup('liquidglass-widgets@local').stateObj._widgets.get('clock-analog-enabled');
+        const widgets = manager.lookup('liquidglass-widgets@local')?.stateObj;
+        const clock = widgets?._widgets.get('clock-analog-enabled');
+        if (GLib.getenv('MACDESKTOP_TEST_NO_WIDGETS') === '1')
+            check(!widgets, 'the screenshot session has no LiquidGlass extension');
         const seat = Clutter.get_default_backend().get_default_seat();
         const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
         const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
@@ -116,6 +119,15 @@ export default class TestRunner extends Extension {
         } else {
             check(pick(center(first.button)) === first.button && pick(center(second.button)) === second.button,
                 'both icons receive pointer input');
+        }
+
+        if (GLib.getenv('MACDESKTOP_TEST_PREFS') === '1') {
+            await this._testPreferencesWindow(extension, click);
+            manager.disableExtension('macdesktop@local');
+            await wait();
+            console.log('MACDESKTOP DONE');
+            global.context.terminate();
+            return;
         }
 
         const language = GLib.getenv('MACDESKTOP_TEST_LANGUAGE');
@@ -616,6 +628,38 @@ export default class TestRunner extends Extension {
         console.log('MACDESKTOP DONE');
         global.context.terminate();
     }
+    async _testPreferencesWindow(extension, click) {
+        Gio.Subprocess.new(['gnome-extensions', 'prefs', extension.uuid], Gio.SubprocessFlags.NONE);
+        let preferences;
+        for (let attempt = 0; attempt < 55 && !preferences; attempt++) {
+            await wait(125);
+            preferences = global.get_window_actors().map(actor => actor.meta_window)
+                .find(window => window?.get_title() === 'Orbis Desktop');
+        }
+        check(preferences, 'GNOME opens the Orbis Desktop preferences window');
+        await wait(600);
+        check(preferences.get_title() === 'Orbis Desktop', 'the preferences window loads without an extension error');
+        const {x, y, width} = preferences.get_frame_rect();
+        const original = extension._settings.get_int('icon-size');
+        await click([x + width - 63, y + 191], () => extension._iconSize === original + 1);
+        check(extension._settings.get_int('icon-size') === original + 1 && extension._iconSize === original + 1,
+            'the preferences control saves and applies icon size to the desktop');
+        extension._settings.set_int('icon-size', original);
+        await wait(350);
+        if (GLib.getenv('MACDESKTOP_CAPTURE') === '1') {
+            const directory = GLib.path_get_dirname(GLib.getenv('MACDESKTOP_TEST_LOG'));
+            const stream = Gio.File.new_for_path(GLib.build_filenamev([directory, 'preferences.png']))
+                .create(Gio.FileCreateFlags.PRIVATE, null);
+            try {
+                await new Shell.Screenshot().screenshot(false, stream);
+            } finally {
+                stream.close(null);
+            }
+        }
+        preferences.delete(global.get_current_time());
+        await wait(250);
+    }
+
     async _testLocalization(extension, first, second, clock, language, center, click, pick) {
         check(language === 'tr' || language === 'en', 'a supported UI language is expected');
         const expected = (english, turkish) => language === 'tr' ? turkish : english;
@@ -685,9 +729,9 @@ export default class TestRunner extends Extension {
             'the shortcut picker uses the chosen language');
         await dismiss(picker);
 
-        const clockActor = pick(center(clock));
-        check(clockActor && clock.contains(clockActor) && !global.stage.get_grab_actor(),
-            'localized dialogs release input back to the LiquidGlass desktop');
+        check(!global.stage.get_grab_actor(), 'localized dialogs release the input grab');
+        if (clock)
+            check(clock.contains(pick(center(clock))), 'localized dialogs release input back to LiquidGlass');
     }
 
     async _testShortcuts(manager, extension, first, clock, center, click, moveTo, move, button) {
