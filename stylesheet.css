@@ -1,0 +1,282 @@
+.macdesktop-folder-content {
+    spacing: 4px;
+}
+
+.macdesktop-folder-image {
+    padding: 3px 6px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+}
+
+.macdesktop-folder-tab,
+.macdesktop-folder-back {
+    background-color: #2479b3;
+    border-radius: 5px;
+}
+
+.macdesktop-folder-front {
+    background-color: #55aade;
+    background-gradient-direction: vertical;
+    background-gradient-start: #74c9ec;
+    background-gradient-end: #388fc7;
+    border: 1px solid #8bd1ee;
+    border-radius: 5px;
+}
+
+.macdesktop-item-label {
+    padding: 2px 7px;
+    border-radius: 5px;
+    color: white;
+    font-family: "SF Pro Text", "SF Pro", "Adwaita Sans", sans-serif;
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgba(10, 19, 31, 0.56);
+}
+
+.macdesktop-folder:hover .macdesktop-folder-image,
+.macdesktop-folder:focus .macdesktop-folder-image {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.macdesktop-folder:checked .macdesktop-folder-image {
+    background-color: rgba(28, 54, 94, 0.55);
+    border-color: rgba(204, 226, 255, 0.62);
+}
+
+.macdesktop-folder:checked .macdesktop-item-label {
+    background-color: #245eab;
+}
+
+.macdesktop-name-content {
+    spacing: 12px;
+}
+
+.macdesktop-marquee {
+    border-radius: 3px;
+    background-color: rgba(48, 127, 221, 0.17);
+    border: 1px solid rgba(105, 177, 255, 0.88);
+}
+
+.macdesktop-context-menu .popup-menu-content {
+    padding: 5px;
+    border-radius: 13px;
+}
+
+.macdesktop-context-menu .popup-menu-item {
+    padding: 5px 10px;
+    border-radius: 8px;
+}
+
+.macdesktop-context-menu .popup-menu-item:focus,
+.macdesktop-context-menu .popup-menu-item:hover {
+    background-color: #2865b1;
+    color: white;
+}
+
+.macdesktop-folder:focus .macdesktop-folder-image {
+    border-color: #7bbaff;
+}
+
+.macdesktop-view-options {
+    min-width: 300px;
+    spacing: 10px;
+}
+
+.macdesktop-view-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.macdesktop-view-toggle:checked {
+    background-color: #2865b1;
+    color: white;
+}
+
+.macdesktop-folder:drop-target .macdesktop-folder-image {
+    background-color: rgba(62, 146, 241, 0.34);
+    border-color: #87c5ff;
+}
+
+.modal-dialog.macdesktop-preview-dialog {
+    padding: 0;
+    border-radius: 16px;
+    border: 1px solid rgba(215, 228, 245, 0.2);
+    background-color: #222830;
+    color: #f2f5fa;
+    box-shadow: 0 12px 42px rgba(0, 0, 0, 0.45);
+}
+
+.macdesktop-preview-toolbar {
+    padding: 9px 12px;
+    spacing: 7px;
+    border-radius: 15px 15px 0 0;
+    background-color: #303945;
+}
+
+.macdesktop-preview-title {
+    padding: 0 5px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.macdesktop-preview-control {
+    min-width: 18px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background-color: rgba(236, 243, 255, 0.1);
+}
+
+.macdesktop-preview-control:hover,
+.macdesktop-preview-control:focus {
+    background-color: #2865b1;
+    color: white;
+}
+
+.macdesktop-preview-control:insensitive {
+    color: rgba(242, 245, 250, 0.32);
+}
+
+.macdesktop-preview-body {
+    border-radius: 0 0 15px 15px;
+}
+
+.macdesktop-preview-document {
+    padding: 18px 22px;
+}
+
+.macdesktop-preview-text {
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.macdesktop-preview-status {
+    padding: 10px;
+    color: #c5d2e3;
+}
+
+.macdesktop-preview-details {
+    spacing: 5px;
+}
+
+.macdesktop-tag-label {
+    spacing: 2px;
+}
+
+.macdesktop-tag-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9px;
+    border: 1px solid rgba(235, 243, 255, 0.72);
+    box-shadow: 0 1px 2px rgba(14, 22, 35, 0.55);
+}
+
+.modal-dialog.macdesktop-info-dialog {
+    width: 412px;
+    padding: 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(215, 228, 245, 0.2);
+    background-color: #222830;
+    color: #f2f5fa;
+}
+
+.macdesktop-info-content {
+    spacing: 12px;
+}
+
+.macdesktop-info-heading {
+    spacing: 10px;
+    padding: 2px 4px;
+}
+
+.macdesktop-info-title {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.macdesktop-info-section {
+    background-color: #303945;
+    border-radius: 11px;
+    padding: 8px 12px;
+    spacing: 2px;
+}
+
+.macdesktop-info-row {
+    padding: 5px 0;
+    spacing: 10px;
+}
+
+.macdesktop-info-key {
+    width: 110px;
+    color: #c5d2e3;
+}
+
+.macdesktop-media-video {
+    background-color: #15191f;
+}
+
+.macdesktop-media-audio {
+    color: #a6b7cd;
+}
+
+.macdesktop-media-controls {
+    padding: 10px 14px;
+    spacing: 11px;
+    border-radius: 0 0 15px 15px;
+    background-color: #303945;
+}
+
+.macdesktop-media-progress {
+    min-width: 48px;
+    color: #edf4ff;
+    -barlevel-height: 4px;
+    -barlevel-background-color: #4c5665;
+    -barlevel-active-background-color: #6ba9fb;
+    -slider-handle-radius: 5px;
+}
+
+.macdesktop-media-time {
+    min-width: 78px;
+    color: #c5d2e3;
+    font-variant-numeric: tabular-nums;
+}
+
+.macdesktop-alias-emblem {
+    padding: 2px;
+    border-radius: 4px;
+    background-color: #f2f5fa;
+    color: #25364b;
+    box-shadow: 0 1px 3px rgba(10, 19, 31, 0.5);
+}
+
+.modal-dialog.macdesktop-shortcut-dialog {
+    width: 420px;
+    padding: 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(215, 228, 245, 0.2);
+    background-color: #222830;
+    color: #f2f5fa;
+}
+
+.macdesktop-shortcut-picker {
+    spacing: 10px;
+}
+
+.macdesktop-shortcut-scroll {
+    border-radius: 10px;
+    background-color: #303945;
+}
+
+.macdesktop-shortcut-row {
+    spacing: 9px;
+}
+
+.macdesktop-shortcut-option {
+    padding: 6px 10px;
+    border-radius: 7px;
+}
+
+.macdesktop-shortcut-option:focus,
+.macdesktop-shortcut-option:hover {
+    background-color: #2865b1;
+    color: white;
+}

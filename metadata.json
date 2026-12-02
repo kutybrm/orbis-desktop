@@ -1,0 +1,7 @@
+{
+  "uuid": "macdesktop@local",
+  "name": "MacDesktop",
+  "description": "A grid of interactive desktop files and folders for GNOME Shell.",
+  "settings-schema": "org.gnome.shell.extensions.macdesktop",
+  "shell-version": ["50"]
+}

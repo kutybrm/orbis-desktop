@@ -1,0 +1,6 @@
+{
+  "uuid": "macdesktop-test-runner@local",
+  "name": "MacDesktop DevKit tests",
+  "description": "Runs integration tests in an isolated GNOME Shell.",
+  "shell-version": ["50"]
+}
